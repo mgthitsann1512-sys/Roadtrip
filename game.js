@@ -28,13 +28,11 @@ for(let x of [-6.2,6.2]){
 }
 const dashes=[];
 for(let z=12;z>-240;z-=10){const d=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,4.5),lineMat);d.position.set(0,.015,z);scene.add(d);dashes.push(d)}
-// distant rolling hills
 for(let i=0;i<18;i++){
  const h= new THREE.Mesh(new THREE.SphereGeometry(1,18,12),hillMat);
  h.scale.set(12+Math.random()*14,4+Math.random()*8,8+Math.random()*12);
  h.position.set((i%2?1:-1)*(22+Math.random()*25),h.scale.y-1,-i*18-15);scene.add(h);
 }
-// roadside trees
 const trees=[];
 for(let i=0;i<58;i++){
  const side=i%2?1:-1, z=-i*8-10;
@@ -43,7 +41,6 @@ for(let i=0;i<58;i++){
  const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35,3.2,8),leafMat);crown.position.y=3.1;crown.castShadow=true;group.add(crown);
  group.position.set(side*(10+Math.random()*5),0,z);scene.add(group);trees.push(group);
 }
-// car
 const car=new THREE.Group();
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.65,3.4),carMat);body.position.y=.75;body.castShadow=true;car.add(body);
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x31515b,.45));cabin.position.set(0,1.35,-.12);cabin.castShadow=true;car.add(cabin);
@@ -76,7 +73,8 @@ function loop(){
  if(active&&!paused){
   if(held.gas)speed=Math.min(145,speed+48*dt);else speed=Math.max(0,speed-12*dt);
   if(held.brake)speed=Math.max(0,speed-85*dt);
-  const target=(held.left?1:0)-(held.right?1:0);
+  // Corrected: left input steers left; right input steers right.
+  const target=(held.right?1:0)-(held.left?1:0);
   steer=THREE.MathUtils.lerp(steer,target,Math.min(1,dt*5));
   car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.045),-4.9,4.9);
   car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,dt*5);
