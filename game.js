@@ -93,14 +93,14 @@ function loop(){
   else speed=Math.max(0,speed-3.8*dt);
   if(held.brake)speed=Math.max(0,speed-72*dt);
   // Left input moves the car left; right input moves it right.
-  const target=(held.right?1:0)-(held.left?1:0);
+  const target=(held.left?1:0)-(held.right?1:0);
   const steerResponse=1-Math.exp(-dt*7);
   steer=THREE.MathUtils.lerp(steer,target,steerResponse);
   const speedFactor=.25+speed/160;
-  car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(1.25+speed*.052),-4.9,4.9);
-  car.rotation.y=THREE.MathUtils.lerp(car.rotation.y,-steer*.16*speedFactor,1-Math.exp(-dt*5));
+  car.position.x=THREE.MathUtils.clamp(car.position.x-steer*dt*(1.25+speed*.052),-4.9,4.9);
+  car.rotation.y=THREE.MathUtils.lerp(car.rotation.y,steer*.16*speedFactor,1-Math.exp(-dt*5));
   car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.055*speedFactor,1-Math.exp(-dt*6));
-  wheels.forEach(w=>{w.tire.rotation.x-=speed*dt*.018;if(w.front)w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,-steer*.28,1-Math.exp(-dt*8));});
+  wheels.forEach(w=>{w.tire.rotation.x-=speed*dt*.018;if(w.front)w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,steer*.28,1-Math.exp(-dt*8));});
   const travel=speed*dt*.075;distance+=travel;
   dashes.forEach(d=>{d.position.z+=travel;if(d.position.z>15)d.position.z-=250});
   trees.forEach(t=>{t.position.z+=travel;if(t.position.z>15)t.position.z-=470});
