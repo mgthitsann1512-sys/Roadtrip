@@ -41,12 +41,29 @@ for(let i=0;i<58;i++){
  const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35,3.2,8),leafMat);crown.position.y=3.1;crown.castShadow=true;group.add(crown);
  group.position.set(side*(10+Math.random()*5),0,z);scene.add(group);trees.push(group);
 }
+// Detailed starter SUV model (front of car points toward negative Z)
 const car=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.65,3.4),carMat);body.position.y=.75;body.castShadow=true;car.add(body);
-const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x31515b,.45));cabin.position.set(0,1.35,-.12);cabin.castShadow=true;car.add(cabin);
-const bumper=new THREE.Mesh(new THREE.BoxGeometry(1.85,.2,.18),mat(0x252b2d));bumper.position.set(0,.55,-1.72);car.add(bumper);
-for(const x of [-1,1])for(const z of [-1.08,1.08]){
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x171b1d));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.42,z);car.add(wheel);
+const tireMat=mat(0x171b1d), rimMat=mat(0xb9c5c7,.35), glassMat=new THREE.MeshStandardMaterial({color:0x284653,roughness:.25,metalness:.15});
+const darkMat=mat(0x252b2d), lampMat=new THREE.MeshStandardMaterial({color:0xfff0c2,emissive:0xffd77a,emissiveIntensity:1.1});
+const tailMat=new THREE.MeshStandardMaterial({color:0xa8201c,emissive:0x5a0805,emissiveIntensity:.55});
+const lowerBody=new THREE.Mesh(new THREE.BoxGeometry(1.92,.38,3.55),darkMat);lowerBody.position.y=.58;lowerBody.castShadow=true;car.add(lowerBody);
+const body=new THREE.Mesh(new THREE.BoxGeometry(1.88,.68,3.35),carMat);body.position.y=.83;body.castShadow=true;car.add(body);
+const hood=new THREE.Mesh(new THREE.BoxGeometry(1.78,.12,1.05),carMat);hood.position.set(0,1.18,-1.05);car.add(hood);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.76,1.72),glassMat);cabin.position.set(0,1.48,.05);cabin.castShadow=true;car.add(cabin);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,1.72),carMat);roof.position.set(0,1.88,.05);car.add(roof);
+const frontBumper=new THREE.Mesh(new THREE.BoxGeometry(1.92,.2,.2),darkMat);frontBumper.position.set(0,.52,-1.78);car.add(frontBumper);
+const rearBumper=frontBumper.clone();rearBumper.position.z=1.78;car.add(rearBumper);
+for(const x of [-.66,.66]){
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.08),lampMat);head.position.set(x,.98,-1.72);car.add(head);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.08),tailMat);tail.position.set(x,.98,1.72);car.add(tail);
+ const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.28),darkMat);mirror.position.set(x*1.28,1.43,-.42);car.add(mirror);
+}
+const wheels=[];
+for(const x of [-1,1])for(const z of [-1.12,1.12]){
+ const pivot=new THREE.Group();pivot.position.set(x,.43,z);car.add(pivot);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.25,20),tireMat);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.265,16),rimMat);rim.rotation.z=Math.PI/2;pivot.add(rim);
+ wheels.push({pivot,tire,front:z<0});
 }
 car.position.set(0,0,4);scene.add(car);
 camera.lookAt(0,1,-12);
@@ -71,13 +88,19 @@ const clock=new THREE.Clock();
 function loop(){
  requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);
  if(active&&!paused){
-  if(held.gas)speed=Math.min(145,speed+48*dt);else speed=Math.max(0,speed-12*dt);
-  if(held.brake)speed=Math.max(0,speed-85*dt);
-  // Corrected: left input steers left; right input steers right.
+  // Acceleration, coasting drag and braking
+  if(held.gas)speed=Math.min(160,speed+34*dt);
+  else speed=Math.max(0,speed-3.8*dt);
+  if(held.brake)speed=Math.max(0,speed-72*dt);
+  // Left input moves the car left; right input moves it right.
   const target=(held.right?1:0)-(held.left?1:0);
-  steer=THREE.MathUtils.lerp(steer,target,Math.min(1,dt*5));
-  car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.045),-4.9,4.9);
-  car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,dt*5);
+  const steerResponse=1-Math.exp(-dt*7);
+  steer=THREE.MathUtils.lerp(steer,target,steerResponse);
+  const speedFactor=.25+speed/160;
+  car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(1.25+speed*.052),-4.9,4.9);
+  car.rotation.y=THREE.MathUtils.lerp(car.rotation.y,-steer*.16*speedFactor,1-Math.exp(-dt*5));
+  car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.055*speedFactor,1-Math.exp(-dt*6));
+  wheels.forEach(w=>{w.tire.rotation.x-=speed*dt*.018;if(w.front)w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,-steer*.28,1-Math.exp(-dt*8));});
   const travel=speed*dt*.075;distance+=travel;
   dashes.forEach(d=>{d.position.z+=travel;if(d.position.z>15)d.position.z-=250});
   trees.forEach(t=>{t.position.z+=travel;if(t.position.z>15)t.position.z-=470});
