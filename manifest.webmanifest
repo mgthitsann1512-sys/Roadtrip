@@ -1,0 +1,9 @@
+{
+  "name": "Happy Road Trip Prototype",
+  "short_name": "Road Trip",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#102b36",
+  "theme_color": "#102b36",
+  "description": "A 3D road trip driving game prototype."
+}

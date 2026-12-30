@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#102b36">
+  <title>Happy Road Trip — Prototype</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <header class="topbar">
+    <button id="homeBtn" class="small-btn" aria-label="Menu">☰</button>
+    <div class="brand">HAPPY <b>ROAD TRIP</b></div>
+    <div id="speed" class="speed">0 <small>km/h</small></div>
+  </header>
+
+  <section id="menu" class="panel">
+    <div class="menu-card">
+      <div class="eyebrow">YOUR NEXT ADVENTURE</div>
+      <h1>Happy<br><span>Road Trip</span></h1>
+      <p>Take the scenic route. Explore the open road.</p>
+      <button id="startBtn" class="primary">START JOURNEY ↗</button>
+      <button id="multiBtn" class="secondary">MULTIPLAYER</button>
+      <div class="menu-note">3D driving prototype · Mobile & desktop</div>
+    </div>
+  </section>
+
+  <section id="multiPanel" class="panel hidden">
+    <div class="menu-card compact">
+      <div class="eyebrow">PLAY TOGETHER</div>
+      <h2>Multiplayer</h2>
+      <p>Online rooms and shared driving are planned for the next development stage. This prototype currently supports single-player driving.</p>
+      <button id="backMulti" class="primary">BACK TO MENU</button>
+    </div>
+  </section>
+
+  <div id="hud" class="hud hidden">
+    <div class="hint">DRIVE • EXPLORE • ENJOY</div>
+    <div class="controls">
+      <button class="drive-btn" id="leftBtn" aria-label="Steer left">◀</button>
+      <button class="drive-btn" id="rightBtn" aria-label="Steer right">▶</button>
+      <button class="drive-btn accel" id="gasBtn" aria-label="Accelerate">▲<small>GO</small></button>
+      <button class="drive-btn brake" id="brakeBtn" aria-label="Brake">▼<small>BRAKE</small></button>
+    </div>
+    <button id="pauseBtn" class="pause">Ⅱ PAUSE</button>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
